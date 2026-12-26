@@ -282,6 +282,13 @@ button:disabled { opacity: 0.6; cursor: default; }
   padding: 10px;
   font-size: 14px;
 }
+  
+  .secret-note {
+  color: #777;
+  font-size: 13px;
+  margin: 10px 2px;
+  line-height: 1.6;
+}
 
 .vault-empty {
   color: #777;
@@ -572,14 +579,6 @@ function renderSecretCodes() {
     codeText.className = "secret-code";
     codeText.textContent = item.code ?? "";
 
-    let noteText = null;
-
-    if (item.note) {
-      noteText = document.createElement("p");
-      noteText.className = "secret-note";
-      noteText.textContent = item.note;
-    }
-
     const copyButton = document.createElement("button");
     copyButton.className = "copy secret-copy";
     copyButton.type = "button";
@@ -593,6 +592,36 @@ function renderSecretCodes() {
       );
     });
 
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(
+          String(item.code ?? "")
+        );
+        copyButton.textContent = "복사 완료!";
+      } catch (error) {
+        copyButton.textContent = "복사 실패";
+      }
+
+      setTimeout(() => {
+        copyButton.textContent = "암호문 복사";
+      }, 1400);
+    });
+
+    content.appendChild(codeText);
+
+    if (item.note) {
+      const noteText = document.createElement("p");
+      noteText.className = "secret-note";
+      noteText.textContent = item.note;
+      content.appendChild(noteText);
+    }
+
+    content.appendChild(copyButton);
+    card.append(titleButton, content);
+    list.appendChild(card);
+  });
+}
+  
 function showHint() {
   hintUsed = true;
   $("hintText").style.display = "block";
